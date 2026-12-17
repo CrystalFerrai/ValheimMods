@@ -45,6 +45,7 @@ namespace Comfortable
 
 		public static ConfigEntry<float> BaseRestTime;
 		public static ConfigEntry<float> RestTimePerComfort;
+		public static ConfigEntry<float> RestDelay;
 		public static ConfigEntry<float> ComfortItemRadius;
 		public static ConfigEntry<float> FireItemRadiusMultiplier;
 
@@ -75,6 +76,10 @@ namespace Comfortable
 			RestTimePerComfort = Config.Bind("Comfort", nameof(RestTimePerComfort), 60.0f, "The time to add to the rested buff, in seconds, for each comfort level beyond 1. Game default 60. [The value will be enforced on a server.]");
 			RestTimePerComfort.SettingChanged += RestTimePerComfort_SettingChanged;
 			ConfigSync.AddConfigEntry(RestTimePerComfort, ConfigSyncMode.AlwaysServerControlled);
+
+			RestDelay = Config.Bind("Comfort", nameof(RestDelay), 20.0f, "The time spent resting before the rested buff is applied, in seconds. Game default 20. [The value will be enforced on a server.]");
+			RestDelay.SettingChanged += RestDelay_SettingChanged;
+			ConfigSync.AddConfigEntry(RestDelay, ConfigSyncMode.AlwaysServerControlled);
 
 			ComfortItemRadius = Config.Bind("Comfort", nameof(ComfortItemRadius), 10.0f, "The range at which comforting items will affect the comfort level of players. Game default 10. [The value will be enforced on a server.]");
 			ComfortItemRadius.SettingChanged += ComfortItemRadius_SettingChanged;
@@ -128,6 +133,16 @@ namespace Comfortable
 			}
 		}
 
+		private void RestDelay_SettingChanged(object sender, EventArgs e)
+		{
+			ClampConfig();
+
+			foreach (SE_Cozy effect in GetAllRestingEffects())
+			{
+				effect.m_delay = RestDelay.Value;
+			}
+		}
+
 		private void ComfortItemRadius_SettingChanged(object sender, EventArgs e)
 		{
 			ClampConfig();
@@ -155,6 +170,9 @@ namespace Comfortable
 			if (RestTimePerComfort.Value < 0.0f) RestTimePerComfort.Value = 0.0f;
 			if (RestTimePerComfort.Value > 3600.0f) RestTimePerComfort.Value = 3600.0f;
 
+			if (RestDelay.Value < 0.0f) RestDelay.Value = 0.0f;
+			if (RestDelay.Value > 3600.0f) RestDelay.Value = 3600.0f;
+
 			if (ComfortItemRadius.Value < 0.0f) ComfortItemRadius.Value = 0.0f;
 			if (ComfortItemRadius.Value > 1000.0f) ComfortItemRadius.Value = 1000.0f;
 
@@ -175,6 +193,16 @@ namespace Comfortable
 			else
 			{
 				Debug.LogError("[Comfortable] Could not locate SE_Rested effect object. This mod will not function properly.");
+			}
+
+			SE_Cozy resting = GetRestingEffect();
+			if (resting != null)
+			{
+				resting.m_delay = RestDelay.Value;
+			}
+			else
+			{
+				Debug.LogError("[Comfortable] Could not locate SE_Cozy effect object. The delay before the rested buff will not be applied.");
 			}
 		}
 
@@ -203,6 +231,31 @@ namespace Comfortable
 		private static SE_Rested GetRestedEffect(Player player)
 		{
 			return (SE_Rested)player.GetSEMan().GetStatusEffect(SEMan.s_statusEffectRested);
+		}
+
+		private static IEnumerable<SE_Cozy> GetAllRestingEffects()
+		{
+			SE_Cozy effect = GetRestingEffect();
+			if (effect != null) yield return effect;
+
+			foreach (Player player in sPlayers)
+			{
+				SE_Cozy playerEffect = GetRestingEffect(player);
+				if (playerEffect != null)
+				{
+					yield return playerEffect;
+				}
+			}
+		}
+
+		private static SE_Cozy GetRestingEffect()
+		{
+			return (SE_Cozy)ObjectDB.instance?.GetStatusEffect(SEMan.s_statusEffectResting);
+		}
+
+		private static SE_Cozy GetRestingEffect(Player player)
+		{
+			return (SE_Cozy)player.GetSEMan().GetStatusEffect(SEMan.s_statusEffectResting);
 		}
 
 		private static void UpdateFireEffectRadius(EffectArea area, float oldMultiplier, float newMultiplier)

@@ -1,3 +1,7 @@
+## Unreleased
+
+* Added a config option for the time spent resting before the rested buff is applied. Game default 20 seconds.
+
 ## 1.2.3
 
 * Updated mod package and documentation. No functional changes.
