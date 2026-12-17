@@ -2,6 +2,7 @@ Adds configuration options to modify details related to the comfort system.
 * Range of comfort objects
 * Range of fire warmth
 * Rested buff base time and time per comfort level
+* Time spent resting before the rested buff is applied
 
 This mod changes nothing by default until you modify the mod config. Run the game once with the mod enabled to generate the config. See config for details on what each option does.
 

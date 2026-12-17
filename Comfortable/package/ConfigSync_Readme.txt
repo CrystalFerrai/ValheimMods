@@ -19,5 +19,7 @@ dev.crystal.comfortable.Comfort.ComfortItemRadius
 Policy: AlwaysServerControlled; Default: ServerControlled
 dev.crystal.comfortable.Comfort.FireItemRadiusMultiplier
 Policy: AlwaysServerControlled; Default: ServerControlled
+dev.crystal.comfortable.Comfort.RestDelay
+Policy: AlwaysServerControlled; Default: ServerControlled
 dev.crystal.comfortable.Comfort.RestTimePerComfort
 Policy: AlwaysServerControlled; Default: ServerControlled
